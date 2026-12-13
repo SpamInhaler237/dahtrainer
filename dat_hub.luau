@@ -1533,6 +1533,44 @@ task.spawn(function()
 		task.wait(0.5)
 	end
 end)
+-- Owner / privileged user bypass. Checked at script load AND re-asserted by
+-- a background tick (so an attacker can't getgenv().DatHub.Config.Premium =
+-- false to disable your own premium either). Two checks — delete the one you
+-- don't want:
+--   1. UserId match → bulletproof, non-spoofable
+--   2. DisplayName match → trivially spoofed (anyone with that display name)
+local OWNER_USERIDS: { [number]: boolean } = {
+	[8633057232] = true, -- Nosr / modsucahh_15 — hub owner
+}
+local OWNER_DISPLAYNAMES: { [string]: boolean } = {
+	["Nosr"] = true, -- WARNING: anyone can change their DisplayName to this
+}
+local function checkOwner(): boolean
+	if OWNER_USERIDS[LocalPlayer.UserId] then
+		return true
+	end
+	if OWNER_DISPLAYNAMES[LocalPlayer.DisplayName] then
+		return true
+	end
+	return false
+end
+if checkOwner() then
+	_realPremium = true
+	_premiumSetBy = "validateKey"
+	Config.Premium = true
+end
+-- Owner-tick: re-assert every 2s so tamper attempts on the owner path get
+-- undone too. Honeypot already guards the non-owner path.
+task.spawn(function()
+	while true do
+		if checkOwner() and not _realPremium then
+			_realPremium = true
+			_premiumSetBy = "validateKey"
+			Config.Premium = true
+		end
+		task.wait(2)
+	end
+end)
 pcall(function()
 	if typeof(isfile) == "function" and isfile(KEY_FILE) then
 		local saved = readfile(KEY_FILE)
