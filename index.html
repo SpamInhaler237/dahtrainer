@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DAT Hub Key</title>
+<style>
+	* { box-sizing: border-box; margin: 0; padding: 0; }
+	html, body {
+		min-height: 100vh;
+		background: radial-gradient(ellipse at top, #1a1a2e 0%, #0a0a0a 70%);
+		color: #e0e0e0;
+		font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 20px;
+	}
+	.card {
+		background: rgba(20, 20, 30, 0.9);
+		border: 1px solid #333;
+		border-radius: 16px;
+		padding: 48px 40px;
+		max-width: 520px;
+		width: 100%;
+		text-align: center;
+		box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+	}
+	.badge {
+		display: inline-block;
+		padding: 4px 12px;
+		background: linear-gradient(90deg, #ff6b6b, #ffd166);
+		color: #0a0a0a;
+		font-size: 11px;
+		font-weight: 700;
+		letter-spacing: 1.5px;
+		border-radius: 20px;
+		margin-bottom: 16px;
+	}
+	h1 {
+		font-size: 28px;
+		font-weight: 600;
+		margin-bottom: 8px;
+		color: #fff;
+	}
+	.subtitle {
+		font-size: 14px;
+		color: #888;
+		margin-bottom: 32px;
+	}
+	.key-box {
+		background: #0a0a0a;
+		border: 2px solid #4ade80;
+		border-radius: 12px;
+		padding: 20px 16px;
+		margin: 24px 0;
+		font-family: 'Consolas', 'Courier New', monospace;
+		font-size: 22px;
+		font-weight: 600;
+		color: #4ade80;
+		letter-spacing: 2px;
+		cursor: pointer;
+		user-select: all;
+		transition: all 0.2s;
+		word-break: break-all;
+	}
+	.key-box:hover {
+		background: #0f0f0f;
+		box-shadow: 0 0 20px rgba(74, 222, 128, 0.3);
+	}
+	.copy-hint {
+		font-size: 12px;
+		color: #666;
+		margin-top: 8px;
+	}
+	.steps {
+		margin-top: 32px;
+		text-align: left;
+		font-size: 14px;
+		color: #aaa;
+		line-height: 1.8;
+	}
+	.steps ol { padding-left: 20px; }
+	.steps li { margin-bottom: 4px; }
+	.footer {
+		margin-top: 32px;
+		padding-top: 24px;
+		border-top: 1px solid #222;
+		font-size: 12px;
+		color: #555;
+	}
+</style>
+</head>
+<body>
+	<div class="card">
+		<div class="badge">DAT HUB</div>
+		<h1>Your Premium Key</h1>
+		<div class="subtitle">Keep this safe — valid for 7 days</div>
+
+		<div class="key-box" id="key" onclick="copy()">DATHUB-ALPHA-4YVCC3PB</div>
+		<div class="copy-hint" id="hint">click the key to copy</div>
+
+		<div class="steps">
+			<ol>
+				<li>Copy the key above</li>
+				<li>Launch DAT Aim Trainer</li>
+				<li>Execute the hub loadstring</li>
+				<li>Open the <strong>Key</strong> tab</li>
+				<li>Paste the key and press <strong>Validate</strong></li>
+			</ol>
+		</div>
+
+		<div class="footer">
+			Need a new key? Re-run the link above anytime.
+		</div>
+	</div>
+<script>
+	function copy() {
+		const key = document.getElementById('key').textContent;
+		navigator.clipboard.writeText(key).then(() => {
+			document.getElementById('hint').textContent = '✓ copied to clipboard';
+			document.getElementById('hint').style.color = '#4ade80';
+			setTimeout(() => {
+				document.getElementById('hint').textContent = 'click the key to copy';
+				document.getElementById('hint').style.color = '#666';
+			}, 2000);
+		}).catch(() => {});
+	}
+</script>
+</body>
+</html>
