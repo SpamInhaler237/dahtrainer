@@ -1445,12 +1445,43 @@ local WORKINK_URL = "https://work.ink/REPLACE_ME"
 local KEY_FILE = "DatHub/key.txt"
 Config.Premium = false
 local function trim(s: string): string
+	s = s:gsub("^\xEF\xBB\xBF", "")
 	return s:gsub("^%s+", ""):gsub("%s+$", "")
 end
+-- keyHash: per-session-stable hash of a key string. Multi-round FNV-1a +
+-- avalanche mixing (Murmur3 finalizer). The remote keys.txt file stores the
+-- HASHES of valid keys, not the raw keys. An attacker who scrapes keys.txt
+-- sees only 8-char hex hashes — raw keys never exist on the key list host.
+local function keyHash(s: string): string
+	local h = 0x811C9DC5
+	for i = 1, #s do
+		h = bit32.bxor(h, s:byte(i))
+		h = (h * 0x01000193) % 0x100000000
+	end
+	h = bit32.bxor(h, bit32.rshift(h, 16))
+	h = (h * 0x85EBCA6B) % 0x100000000
+	h = bit32.bxor(h, bit32.rshift(h, 13))
+	h = (h * 0xC2B2AE35) % 0x100000000
+	h = bit32.bxor(h, bit32.rshift(h, 16))
+	return string.format("%08x", h)
+end
+-- Rate-limit validateKey to 5 attempts per session to block in-session
+-- brute force even if someone found the hash list.
+local _validateAttempts = 0
+-- Secret premium flag kept outside Config — Config.Premium is a decoy that
+-- IS watched; the REAL gate is _realPremium which premium features check.
+-- An attacker who does `getgenv().DatHub.Config.Premium = true` only flips
+-- the decoy, which the honeypot then catches and reverts.
+local _realPremium = false
+local _premiumSetBy: string? = nil
 local function validateKey(key: string): boolean
 	if not key or key == "" then
 		return false
 	end
+	if _validateAttempts >= 5 then
+		return false
+	end
+	_validateAttempts += 1
 	key = trim(key)
 	local ok, body = pcall(function()
 		return game:HttpGet(KEY_URL)
@@ -1458,33 +1489,72 @@ local function validateKey(key: string): boolean
 	if not ok or type(body) ~= "string" then
 		return false
 	end
+	local userHash = keyHash(key)
 	for line in body:gmatch("[^\r\n]+") do
-		if trim(line) == key then
+		if trim(line) == userHash then
+			_realPremium = true
+			_premiumSetBy = "validateKey"
+			Config.Premium = true
 			return true
 		end
 	end
 	return false
 end
+-- isPremium: THE gate every premium feature uses at runtime (not Config.Premium).
+-- Checks the real flag, the setter signature, and that the hash function
+-- hasn't been replaced. If any of those are wrong, returns false.
+local _keyHashRef = keyHash
+local function isPremium(): boolean
+	if not _realPremium then
+		return false
+	end
+	if _premiumSetBy ~= "validateKey" then
+		return false
+	end
+	if keyHash ~= _keyHashRef then
+		return false
+	end
+	return true
+end
+-- Honeypot: if someone flips Config.Premium externally (getgenv hack),
+-- revert it and warn. Runs every 0.5s in the background.
+task.spawn(function()
+	while true do
+		if Config.Premium and not _realPremium then
+			Config.Premium = false
+			pcall(function()
+				Fluent:Notify({
+					Title = "Tamper detected",
+					Content = "Premium cannot be bypassed by setting flags.",
+					Duration = 8,
+				})
+			end)
+		end
+		task.wait(0.5)
+	end
+end)
 pcall(function()
 	if typeof(isfile) == "function" and isfile(KEY_FILE) then
 		local saved = readfile(KEY_FILE)
-		if saved and validateKey(saved) then
-			Config.Premium = true
+		if saved then
+			validateKey(saved)
 		end
 	end
 end)
 local toggles: { [string]: any } = {}
 local function addToggle(tab: any, field: string, title: string, onChange: ((boolean) -> ())?)
-	local isPremium = PREMIUM_FEATURES[field] == true
-	local displayTitle = isPremium and ("🔒 " .. title) or title
+	local isPremiumField = PREMIUM_FEATURES[field] == true
+	local displayTitle = isPremiumField and ("🔒 " .. title) or title
 	local effectiveDefault = Config[field]
-	if isPremium and not Config.Premium then
+	-- isPremium() = runtime check (verifies real flag + setter signature + hash
+	-- function integrity). Catches `getgenv().DatHub.Config.Premium = true`.
+	if isPremiumField and not isPremium() then
 		effectiveDefault = false
 		Config[field] = false
 	end
 	local toggle = tab:AddToggle(field, { Title = displayTitle, Default = effectiveDefault })
 	toggle:OnChanged(function()
-		if isPremium and toggle.Value and not Config.Premium then
+		if isPremiumField and toggle.Value and not isPremium() then
 			toggle:SetValue(false)
 			fluentNotify("🔒 Premium Required", "Enter a key in the Key tab", 5)
 			return
@@ -1497,7 +1567,7 @@ local function addToggle(tab: any, field: string, title: string, onChange: ((boo
 	toggles[field] = toggle
 end
 local function premiumGate(label: string): boolean
-	if Config.Premium then
+	if isPremium() then
 		return true
 	end
 	fluentNotify("🔒 Premium Required", label .. " needs a key", 4)

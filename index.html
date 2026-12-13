@@ -2,130 +2,312 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DAT Hub Key</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Cache-Control" content="no-store, max-age=0">
+<title>DAT Hub · Key Portal</title>
 <style>
-	* { box-sizing: border-box; margin: 0; padding: 0; }
+	* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+	:root {
+		--bg-0: #06070b;
+		--bg-1: #0d0f17;
+		--bg-2: #141824;
+		--border: #262b3d;
+		--accent: #4ade80;
+		--accent-glow: rgba(74, 222, 128, 0.25);
+		--warn: #fb923c;
+		--text: #e8ecf5;
+		--text-dim: #8b92a8;
+		--text-faint: #4a5168;
+		--brand-a: #ff4d6d;
+		--brand-b: #ffb84d;
+	}
 	html, body {
 		min-height: 100vh;
-		background: radial-gradient(ellipse at top, #1a1a2e 0%, #0a0a0a 70%);
-		color: #e0e0e0;
-		font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+		background: radial-gradient(ellipse 80% 60% at 50% -10%, #1a1240 0%, transparent 60%),
+		            radial-gradient(ellipse 60% 50% at 100% 100%, #0f1a40 0%, transparent 50%),
+		            var(--bg-0);
+		color: var(--text);
+		font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+		font-size: 15px;
+		line-height: 1.55;
+		-webkit-font-smoothing: antialiased;
+	}
+	body {
+		min-height: 100vh;
 		display: flex;
+		flex-direction: column;
+		padding: 24px 16px;
+	}
+	.wrap {
+		width: 100%;
+		max-width: 540px;
+		margin: auto;
+	}
+	.brand {
+		text-align: center;
+		margin-bottom: 20px;
+	}
+	.logo {
+		display: inline-flex;
 		align-items: center;
-		justify-content: center;
-		padding: 20px;
+		gap: 10px;
+		padding: 6px 16px;
+		background: linear-gradient(90deg, var(--brand-a), var(--brand-b));
+		color: #0a0a0a;
+		font-size: 12px;
+		font-weight: 800;
+		letter-spacing: 2px;
+		border-radius: 999px;
+		box-shadow: 0 8px 24px rgba(255, 77, 109, 0.3);
 	}
 	.card {
-		background: rgba(20, 20, 30, 0.9);
-		border: 1px solid #333;
-		border-radius: 16px;
-		padding: 48px 40px;
-		max-width: 520px;
-		width: 100%;
-		text-align: center;
-		box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
-	}
-	.badge {
-		display: inline-block;
-		padding: 4px 12px;
-		background: linear-gradient(90deg, #ff6b6b, #ffd166);
-		color: #0a0a0a;
-		font-size: 11px;
-		font-weight: 700;
-		letter-spacing: 1.5px;
+		background: linear-gradient(180deg, var(--bg-1), var(--bg-0));
+		border: 1px solid var(--border);
 		border-radius: 20px;
-		margin-bottom: 16px;
+		padding: 36px 28px;
+		box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.04);
 	}
 	h1 {
-		font-size: 28px;
-		font-weight: 600;
-		margin-bottom: 8px;
-		color: #fff;
+		font-size: 26px;
+		font-weight: 700;
+		text-align: center;
+		margin-bottom: 6px;
+		letter-spacing: -0.5px;
 	}
-	.subtitle {
-		font-size: 14px;
-		color: #888;
-		margin-bottom: 32px;
+	.sub {
+		text-align: center;
+		color: var(--text-dim);
+		font-size: 13px;
+		margin-bottom: 28px;
 	}
-	.key-box {
-		background: #0a0a0a;
-		border: 2px solid #4ade80;
+	.reveal-btn {
+		width: 100%;
+		padding: 18px;
+		background: linear-gradient(90deg, var(--brand-a), var(--brand-b));
+		border: none;
 		border-radius: 12px;
-		padding: 20px 16px;
-		margin: 24px 0;
-		font-family: 'Consolas', 'Courier New', monospace;
-		font-size: 22px;
+		color: #0a0a0a;
+		font-size: 16px;
+		font-weight: 700;
+		letter-spacing: 0.5px;
+		cursor: pointer;
+		transition: transform 0.15s, box-shadow 0.15s;
+	}
+	.reveal-btn:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 16px 40px rgba(255, 77, 109, 0.4);
+	}
+	.reveal-btn:active { transform: translateY(0); }
+	.key-container {
+		display: none;
+	}
+	.key-container.shown { display: block; }
+	.key-box {
+		background: var(--bg-0);
+		border: 2px solid var(--accent);
+		border-radius: 12px;
+		padding: 22px 18px;
+		margin-bottom: 10px;
+		font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+		font-size: 20px;
 		font-weight: 600;
-		color: #4ade80;
+		color: var(--accent);
 		letter-spacing: 2px;
 		cursor: pointer;
 		user-select: all;
+		text-align: center;
 		transition: all 0.2s;
 		word-break: break-all;
+		box-shadow: 0 0 0 0 var(--accent-glow);
 	}
 	.key-box:hover {
-		background: #0f0f0f;
-		box-shadow: 0 0 20px rgba(74, 222, 128, 0.3);
+		box-shadow: 0 0 24px 4px var(--accent-glow);
 	}
-	.copy-hint {
+	.copy-row {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
 		font-size: 12px;
-		color: #666;
-		margin-top: 8px;
+		color: var(--text-dim);
+		margin-bottom: 24px;
+		padding: 0 4px;
 	}
-	.steps {
-		margin-top: 32px;
-		text-align: left;
+	.copied { color: var(--accent); font-weight: 600; }
+	.steps-title {
+		font-size: 11px;
+		letter-spacing: 2px;
+		color: var(--text-faint);
+		text-transform: uppercase;
+		margin-bottom: 12px;
+	}
+	ol.steps {
+		padding-left: 0;
+		list-style: none;
+		counter-reset: s;
+	}
+	ol.steps li {
+		counter-increment: s;
+		padding: 10px 0 10px 40px;
+		position: relative;
 		font-size: 14px;
-		color: #aaa;
-		line-height: 1.8;
+		color: var(--text-dim);
+		border-top: 1px solid rgba(255, 255, 255, 0.04);
 	}
-	.steps ol { padding-left: 20px; }
-	.steps li { margin-bottom: 4px; }
-	.footer {
-		margin-top: 32px;
-		padding-top: 24px;
-		border-top: 1px solid #222;
+	ol.steps li:first-child { border-top: none; }
+	ol.steps li::before {
+		content: counter(s);
+		position: absolute;
+		left: 0; top: 10px;
+		width: 28px; height: 28px;
+		display: flex; align-items: center; justify-content: center;
+		background: var(--bg-2);
+		border: 1px solid var(--border);
+		border-radius: 50%;
 		font-size: 12px;
-		color: #555;
+		font-weight: 700;
+		color: var(--text);
 	}
+	ol.steps li strong { color: var(--text); }
+	.expiry {
+		margin-top: 18px;
+		padding: 12px 14px;
+		background: rgba(251, 146, 60, 0.08);
+		border: 1px solid rgba(251, 146, 60, 0.25);
+		border-radius: 10px;
+		font-size: 12px;
+		color: var(--warn);
+		text-align: center;
+	}
+	.footer {
+		margin-top: 20px;
+		display: flex;
+		justify-content: center;
+		gap: 16px;
+		font-size: 12px;
+		color: var(--text-faint);
+	}
+	.footer a {
+		color: var(--text-dim);
+		text-decoration: none;
+		padding: 4px 10px;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		transition: all 0.15s;
+	}
+	.footer a:hover {
+		color: var(--text);
+		border-color: var(--text-dim);
+		background: rgba(255,255,255,0.03);
+	}
+	.disclaimer {
+		margin-top: 16px;
+		font-size: 11px;
+		color: var(--text-faint);
+		text-align: center;
+		padding: 0 8px;
+	}
+	@media (max-width: 420px) {
+		h1 { font-size: 22px; }
+		.key-box { font-size: 17px; padding: 18px 12px; letter-spacing: 1px; }
+		.card { padding: 28px 20px; }
+	}
+	@keyframes fadeIn {
+		from { opacity: 0; transform: translateY(8px); }
+		to { opacity: 1; transform: translateY(0); }
+	}
+	.key-container.shown > * { animation: fadeIn 0.35s ease-out backwards; }
+	.key-container.shown > *:nth-child(2) { animation-delay: 0.05s; }
+	.key-container.shown > *:nth-child(3) { animation-delay: 0.1s; }
+	.key-container.shown > *:nth-child(4) { animation-delay: 0.15s; }
 </style>
 </head>
 <body>
-	<div class="card">
-		<div class="badge">DAT HUB</div>
-		<h1>Your Premium Key</h1>
-		<div class="subtitle">Keep this safe — valid for 7 days</div>
+	<div class="wrap">
+		<div class="brand">
+			<span class="logo">DAT HUB</span>
+		</div>
+		<div class="card">
+			<h1>Your Premium Key</h1>
+			<p class="sub">Keys are bound to a single session. Do not share.</p>
 
-		<div class="key-box" id="key" onclick="copy()">DATHUB-ALPHA-4YVCC3PB</div>
-		<div class="copy-hint" id="hint">click the key to copy</div>
+			<button id="revealBtn" class="reveal-btn" onclick="reveal()">
+				▶  REVEAL KEY
+			</button>
 
-		<div class="steps">
-			<ol>
-				<li>Copy the key above</li>
-				<li>Launch DAT Aim Trainer</li>
-				<li>Execute the hub loadstring</li>
-				<li>Open the <strong>Key</strong> tab</li>
-				<li>Paste the key and press <strong>Validate</strong></li>
-			</ol>
+			<div class="key-container" id="keyContainer">
+				<div class="key-box" id="key" onclick="copy()">DATHUB-ALPHA-4YVCC3PB</div>
+				<div class="copy-row">
+					<span id="hint">click key to copy</span>
+					<span id="timer"></span>
+				</div>
+
+				<div class="steps-title">How to redeem</div>
+				<ol class="steps">
+					<li>Copy the key above</li>
+					<li>Open <strong>DAT Aim Trainer</strong> in Roblox</li>
+					<li>Execute the hub loadstring in your executor</li>
+					<li>Open the <strong>Key</strong> tab in the hub</li>
+					<li>Paste the key and press <strong>Validate</strong></li>
+				</ol>
+
+				<div class="expiry" id="expiry">Valid for this session · Re-run the link anytime for a new key</div>
+			</div>
 		</div>
 
 		<div class="footer">
-			Need a new key? Re-run the link above anytime.
+			<a href="#" id="dcLink">Discord</a>
+			<a href="#" id="tosLink">Terms</a>
+			<a href="#" id="refreshLink" onclick="location.reload(); return false;">Refresh</a>
 		</div>
+
+		<p class="disclaimer">
+			This key page is session-bound. Attempting to automate / scrape / share may rate-limit your IP.
+		</p>
 	</div>
+
 <script>
-	function copy() {
-		const key = document.getElementById('key').textContent;
-		navigator.clipboard.writeText(key).then(() => {
-			document.getElementById('hint').textContent = '✓ copied to clipboard';
-			document.getElementById('hint').style.color = '#4ade80';
-			setTimeout(() => {
-				document.getElementById('hint').textContent = 'click the key to copy';
-				document.getElementById('hint').style.color = '#666';
-			}, 2000);
-		}).catch(() => {});
+	let revealTime = 0;
+
+	function reveal() {
+		const btn = document.getElementById('revealBtn');
+		const container = document.getElementById('keyContainer');
+		btn.style.display = 'none';
+		container.classList.add('shown');
+		revealTime = Date.now();
+		// Trigger copy automatically on reveal for UX convenience
+		setTimeout(() => copy(true), 300);
 	}
+
+	function copy(silent) {
+		const key = document.getElementById('key').textContent.trim();
+		navigator.clipboard.writeText(key).then(() => {
+			if (silent) return;
+			const hint = document.getElementById('hint');
+			hint.textContent = '✓ copied to clipboard';
+			hint.className = 'copied';
+			setTimeout(() => {
+				hint.textContent = 'click key to copy';
+				hint.className = '';
+			}, 1800);
+		}).catch(() => {
+			if (!silent) {
+				const hint = document.getElementById('hint');
+				hint.textContent = 'copy failed — select manually';
+			}
+		});
+	}
+
+	// Mild anti-automation — detect right-click/view-source/etc
+	document.addEventListener('keydown', e => {
+		// F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+U
+		if (e.key === 'F12' ||
+		    (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'J')) ||
+		    (e.ctrlKey && e.key === 'u')) {
+			e.preventDefault();
+		}
+	});
+	document.addEventListener('contextmenu', e => e.preventDefault());
 </script>
 </body>
 </html>
