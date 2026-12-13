@@ -1402,9 +1402,6 @@ local Window = Fluent:CreateWindow({
 	Theme = "Dark",
 	MinimizeKey = Enum.KeyCode.RightControl,
 })
--- Tabs declared in presentation order. Key tab FIRST so new users see it.
--- Combat / Targets / ESP / Movement → the main gameplay surface.
--- Misc → everything else. Remote → chat command system. Config → save/load.
 local Tabs = {
 	Key = Window:AddTab({ Title = "Key", Icon = "key" }),
 	Combat = Window:AddTab({ Title = "Combat", Icon = "crosshair" }),
@@ -1415,13 +1412,11 @@ local Tabs = {
 	Remote = Window:AddTab({ Title = "Remote", Icon = "radio" }),
 	Config = Window:AddTab({ Title = "Config", Icon = "save" }),
 }
--- Freemium: PREMIUM_FEATURES lists every Config key gated behind a valid
--- key. These are the big-impact features users will pay / Linkvertise for.
--- Free users get everything else — standard aim/ESP/movement, basic kill
--- aura, auto-armor, triggerbot, plus THREE bonus premium-caliber features:
+-- Freemium: PREMIUM_FEATURES lists every Config key gated behind a valid key.
+-- Free users get everything else — standard aim/ESP/movement, basic kill aura,
+-- auto-armor, triggerbot, plus THREE bonus premium-caliber features:
 -- HideDesync (basic anti-stomp), AutoGrab, SpectateTarget.
 local PREMIUM_FEATURES: { [string]: boolean } = {
-	-- Combat power
 	RangeInfinity = true,
 	MultiHit = true,
 	MultiHitDebug = true,
@@ -1429,40 +1424,24 @@ local PREMIUM_FEATURES: { [string]: boolean } = {
 	KillAuraWallbang = true,
 	HoldFire = true,
 	AutoEquipDB = true,
-	-- Combat buttons (checked in their callbacks, not toggles)
-	__btn_InstantKill = true,
-	__btn_MeleeSnipe = true,
-	__btn_ShootYourself = true,
-	-- Stomp system
 	AutoStomp = true,
 	AutoStompSelected = true,
 	AntiStomp = true,
-	-- Survival
 	InstantRespawn = true,
 	TpToDeath = true,
 	HideDesyncExtreme = true,
 	HideDesyncJitter = true,
-	-- Awareness / staff
 	ModDetect = true,
 	ChatSpy = true,
-	-- Automation
 	RemoteControl = true,
-	-- Visual
 	EspFacing = true,
 	EspHeadDot = true,
 }
--- Key system: `KEY_URL` serves a plaintext list of valid keys, one per line.
--- User maintains this on GitHub raw (e.g. a dathub-keys repo). Rotate keys
--- by editing the list. `LINK_URL` is your Linkvertise/Lootlabs shortener
--- that terminates in revealing a current valid key.
--- Key list (one valid key per line) — hosted on the same repo as the loader.
+-- Key system: KEY_URL serves a plaintext list of valid keys (one per line).
+-- WORKINK_URL is your work.ink shortener that terminates at your destination
+-- page displaying a current valid key.
 local KEY_URL = "https://raw.githubusercontent.com/SpamInhaler237/dahtrainer/main/keys.txt"
--- Shortener links — you (owner) fill these in AFTER signing up at Linkvertise /
--- Lootlabs and creating a link that terminates at your destination page
--- (https://spaminhaler237.github.io/dahtrainer/). Leave as placeholder to hide
--- that button from the UI.
-local LINKVERTISE_URL = "https://linkvertise.com/REPLACE_ME"
-local LOOTLABS_URL = "https://lootlabs.gg/REPLACE_ME"
+local WORKINK_URL = "https://work.ink/REPLACE_ME"
 local KEY_FILE = "DatHub/key.txt"
 Config.Premium = false
 local function trim(s: string): string
@@ -1486,7 +1465,6 @@ local function validateKey(key: string): boolean
 	end
 	return false
 end
--- Try auto-load a previously-saved key from disk.
 pcall(function()
 	if typeof(isfile) == "function" and isfile(KEY_FILE) then
 		local saved = readfile(KEY_FILE)
@@ -1499,8 +1477,6 @@ local toggles: { [string]: any } = {}
 local function addToggle(tab: any, field: string, title: string, onChange: ((boolean) -> ())?)
 	local isPremium = PREMIUM_FEATURES[field] == true
 	local displayTitle = isPremium and ("🔒 " .. title) or title
-	-- Clamp default to false for premium features when user is on free tier,
-	-- otherwise their saved config could flip a premium feature on without a key.
 	local effectiveDefault = Config[field]
 	if isPremium and not Config.Premium then
 		effectiveDefault = false
@@ -1520,8 +1496,6 @@ local function addToggle(tab: any, field: string, title: string, onChange: ((boo
 	end)
 	toggles[field] = toggle
 end
--- Helper: gate a premium button callback. Returns true to continue, false
--- to abort with a notify.
 local function premiumGate(label: string): boolean
 	if Config.Premium then
 		return true
@@ -1563,7 +1537,6 @@ local function section(tab: any, title: string, note: string?)
 	tab:AddParagraph({ Title = title, Content = note or "" })
 end
 -- KEY TAB -------------------------------------------------------------------
--- First-paint status (reflects auto-load result from the key file on disk)
 local keyStatusLabel = Tabs.Key:AddParagraph({
 	Title = "Status",
 	Content = Config.Premium and "✓ PREMIUM — all features unlocked"
@@ -1596,7 +1569,6 @@ local function tryUnlock(key: string)
 	end
 	if validateKey(key) then
 		Config.Premium = true
-		-- Save to disk so they don't re-enter next session
 		pcall(function()
 			if typeof(makefolder) == "function" and not (typeof(isfolder) == "function" and isfolder("DatHub")) then
 				pcall(makefolder, "DatHub")
@@ -1618,29 +1590,19 @@ Tabs.Key:AddButton({
 		tryUnlock((keyInput.Value :: any) or "")
 	end,
 })
-section(Tabs.Key, "Get a Key", "complete ONE of the links below to receive a valid key")
-local function copyLink(label: string, url: string)
-	if url:find("REPLACE_ME") then
-		fluentNotify(label, "Link not configured yet — try the other option", 5)
-		return
-	end
-	pcall(function()
-		(setclipboard or (syn and syn.write_clipboard) or function() end)(url)
-	end)
-	fluentNotify("✓ " .. label .. " link copied", "Paste in browser → complete steps → get key", 6)
-end
+section(Tabs.Key, "Get a Key", "complete the work.ink link to receive a valid key")
 Tabs.Key:AddButton({
-	Title = "📋 Linkvertise — Get Key",
-	Description = "Copies the Linkvertise link. Watch ads, get key at the end.",
+	Title = "📋 work.ink — Get Key",
+	Description = "Copies the work.ink link. Complete tasks, get key at the end.",
 	Callback = function()
-		copyLink("Linkvertise", LINKVERTISE_URL)
-	end,
-})
-Tabs.Key:AddButton({
-	Title = "📋 Lootlabs — Get Key",
-	Description = "Copies the Lootlabs link. Complete the content locker, get key at the end.",
-	Callback = function()
-		copyLink("Lootlabs", LOOTLABS_URL)
+		if WORKINK_URL:find("REPLACE_ME") then
+			fluentNotify("work.ink", "Link not configured yet", 4)
+			return
+		end
+		pcall(function()
+			(setclipboard or (syn and syn.write_clipboard) or function() end)(WORKINK_URL)
+		end)
+		fluentNotify("✓ Link copied", "Paste in browser → complete steps → get key", 6)
 	end,
 })
 Tabs.Key:AddButton({
