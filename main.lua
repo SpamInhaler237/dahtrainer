@@ -1,11 +1,6 @@
--- $ you drive the soul and slate what spark what sleeps
--- $ what looms what ebbs what stays what mends
--- $ (do not modify, do not redistribute, do not reverse)
 local _a=game:GetService("Players").LocalPlayer
 if not _a then return end
--- Anti-dump: refuse to run if someone has hooked loadstring to capture plaintext.
--- hookfunction swaps the C closure; info().short_src on a hooked loadstring
--- stops being [C]. Legit executor loadstrings are always [C] builtins.
+
 local _ok,_dbg=pcall(function() return debug.info(loadstring,"s") end)
 if _ok and _dbg and _dbg~="[C]" and _dbg~="" then return end
 local _k1="\xdb\xbd\xb1\xcd\x7b\xc4\xba\x03\x57\x2e\x6c\x0c\x65\xaf\x94\xef\xd5\x2a\xe7\x33\x36\xa8\xd0\x86\x0d\x96\x3d\x80\x6c\x7d\x57\xa5\x43\x23\xfb\x4d\x6c"
